@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package metrics;
+
+// Set your module path here (must match go.mod's module).
+// Example assumes: module grpc-metrics
+option go_package = "grpc-metrics/proto;proto";
+
+service MetricsService {
+  // Bidirectional streaming:
+  // Client sends MetricsRequest (with interval seconds), server streams MetricsResponse repeatedly.
+  rpc StreamMetrics(stream MetricsRequest) returns (stream MetricsResponse);
+}
+
+message MetricsRequest {
+  // Interval in seconds. Send again anytime to change the server's tick rate on-the-fly.
+  int32 interval_seconds = 1; // e.g. 1, 2, 5, 10
+}
+
+message MetricsResponse {
+  string timestamp = 1;              // RFC3339 local time on the server when captured
+  double cpu_percent = 2;            // %
+  double ram_percent = 3;            // %
+
+  uint64 net_in_bytes_per_sec = 4;   // bytes/sec (incoming)
+  uint64 net_out_bytes_per_sec = 5;  // bytes/sec (outgoing)
+
+  uint64 disk_read_bytes_per_sec = 6;   // bytes/sec
+  uint64 disk_write_bytes_per_sec = 7;  // bytes/sec
+
+  double disk_read_iops = 8;            // ops/sec
+  double disk_write_iops = 9;           // ops/sec
+
+  double disk_read_avg_latency_ms = 10; // avg ms/op over the tick
+  double disk_write_avg_latency_ms = 11;// avg ms/op over the tick
+}
